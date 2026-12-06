@@ -147,4 +147,7 @@ CPU_Resource_Manager/
 ## License
 
 No license file is currently included. Contact the author for permission before redistributing or reusing this project.
+<img width="1916" height="957" alt="image" src="https://github.com/user-attachments/assets/fabb5bf8-12b2-4e18-901a-e77f75fc471b" />
+
+
 
