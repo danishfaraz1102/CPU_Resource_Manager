@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXORA | CPU Resource Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">N</div><div><b>NEXORA</b><small>RESOURCE MANAGER</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav-link active" href="#overview"><span>◫</span> Overview</a>
+    <a class="nav-link" href="#processes"><span>▤</span> Processes</a>
+    <a class="nav-link" href="#scheduler"><span>⌘</span> CPU Scheduler</a>
+    <div class="sidebar-bottom"><div class="status-dot"></div><div><b>System monitor active</b><small>Local machine · Live data</small></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><div class="eyebrow">SYSTEM CONTROL CENTER</div><h1>CPU Resource Manager</h1><p>Monitor system health and simulate CPU scheduling algorithms.</p></div><div class="live-pill"><i></i> LIVE MONITORING <span id="clock">--:--:--</span></div></header>
+    <section id="overview">
+      <div class="section-heading"><div><h2>Resource overview</h2><p>Real-time utilization of your computer</p></div><span class="refresh-note">Auto refresh · 2 seconds</span></div>
+      <div class="metrics-grid">
+        <article class="metric-card"><div class="metric-top"><span>CPU USAGE</span><span class="metric-icon purple">⌁</span></div><div class="metric-value"><strong id="cpuValue">--</strong><em>%</em></div><div class="bar"><span id="cpuBar"></span></div><small id="cpuMeta">Processor utilization</small></article>
+        <article class="metric-card"><div class="metric-top"><span>MEMORY USAGE</span><span class="metric-icon blue">▥</span></div><div class="metric-value"><strong id="ramValue">--</strong><em>%</em></div><div class="bar"><span id="ramBar"></span></div><small id="ramMeta">-- GB used / -- GB total</small></article>
+        <article class="metric-card"><div class="metric-top"><span>DISK USAGE</span><span class="metric-icon orange">▤</span></div><div class="metric-value"><strong id="diskValue">--</strong><em>%</em></div><div class="bar"><span id="diskBar"></span></div><small id="diskMeta">-- GB used / -- GB total</small></article>
+        <article class="metric-card"><div class="metric-top"><span>LOGICAL CORES</span><span class="metric-icon green">▦</span></div><div class="metric-value"><strong id="coresValue">--</strong></div><div class="bar"><span id="coresBar"></span></div><small id="coresMeta">Physical cores: --</small></article>
+      </div>
+      <div class="lower-grid">
+        <article class="panel system-panel"><div class="panel-head"><div><h3>System information</h3><p>Hardware and operating system details</p></div><span class="tag">DEVICE</span></div><div class="info-grid"><div><small>OPERATING SYSTEM</small><b id="osValue">Loading...</b></div><div><small>SYSTEM UPTIME</small><b id="uptimeValue">--</b></div><div><small>NETWORK SENT</small><b id="sentValue">--</b></div><div><small>NETWORK RECEIVED</small><b id="recvValue">--</b></div></div></article>
+        <article class="panel"><div class="panel-head"><div><h3>CPU utilization</h3><p>Recent usage snapshots</p></div><span class="tag">LIVE</span></div><div class="chart-wrap"><canvas id="cpuChart"></canvas></div><div class="chart-legend"><span><i></i> CPU usage (%)</span><b id="chartCurrent">--%</b></div></article>
+      </div>
+    </section>
+    <section id="processes" class="section-gap">
+      <div class="section-heading"><div><h2>Running processes</h2><p>Processes currently active on your machine</p></div><button class="secondary-btn" id="refreshProcesses">↻ Refresh list</button></div>
+      <article class="panel process-panel"><div class="table-toolbar"><div class="search-box">⌕ <input id="processSearch" placeholder="Search process name or PID..."></div><span id="processCount">Loading processes...</span></div><div class="table-scroll"><table><thead><tr><th>PROCESS</th><th>PID</th><th>MEMORY</th><th>STATUS</th><th>USER</th></tr></thead><tbody id="processRows"><tr><td colspan="5" class="empty">Loading process list...</td></tr></tbody></table></div><div class="table-foot">Showing up to 100 processes · Sorted by memory usage</div></article>
+    </section>
+    <section id="scheduler" class="section-gap">
+      <div class="section-heading"><div><h2>CPU scheduling simulator</h2><p>Compare classic operating-system scheduling strategies</p></div><span class="tag">SIMULATION</span></div>
+      <div class="scheduler-grid">
+        <article class="panel scheduler-input"><div class="panel-head"><div><h3>Process input</h3><p>Add processes for the simulation</p></div></div>
+          <div class="form-grid"><label>Scheduling algorithm<select id="algorithm"><option value="FCFS">First Come First Served (FCFS)</option><option value="SJF">Shortest Job First (Non-preemptive)</option><option value="PRIORITY">Priority (Non-preemptive)</option><option value="RR">Round Robin (RR)</option></select></label><label id="quantumWrap" class="hidden">Time quantum<input id="quantum" type="number" min="1" value="2"></label></div>
+          <div class="process-entry"><label>Arrival time<input id="arrival" type="number" min="0" value="0"></label><label>Burst time<input id="burst" type="number" min="1" value="5"></label><label>Priority<input id="priority" type="number" value="1"></label><button id="addProcess" class="add-btn">+ Add</button></div>
+          <div class="input-caption">Lower priority number means higher priority. Time values are in arbitrary units.</div>
+          <div class="input-list-head"><b>Process queue</b><button id="clearProcesses" class="text-btn">Clear all</button></div><div id="jobList" class="job-list"><div class="empty">No processes added yet.</div></div>
+          <button id="runSchedule" class="primary-btn">▶ Run scheduling simulation</button><div id="scheduleError" class="error-msg"></div>
+        </article>
+        <article class="panel results-panel"><div class="panel-head"><div><h3>Simulation results</h3><p>Gantt chart and process performance</p></div><span class="tag">OUTPUT</span></div>
+          <div id="emptyResults" class="result-empty"><div class="empty-icon">⌘</div><b>Ready to simulate</b><span>Add processes and run an algorithm to see the results here.</span></div>
+          <div id="results" class="hidden"><div class="result-stats"><div><small>AVG. WAITING TIME</small><b id="avgWaiting">0</b></div><div><small>AVG. TURNAROUND TIME</small><b id="avgTurnaround">0</b></div></div><h4>Execution timeline</h4><div id="gantt" class="gantt"></div><div class="gantt-axis" id="ganttAxis"></div><h4>Process metrics</h4><div class="table-scroll"><table><thead><tr><th>PROCESS</th><th>START</th><th>FINISH</th><th>WAITING</th><th>TURNAROUND</th></tr></thead><tbody id="resultRows"></tbody></table></div></div>
+        </article>
+      </div>
+    </section>
+    <footer> NEXORA · Intelligent Process & Resource Management System <span>Built with Python + Flask</span></footer>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body></html>
